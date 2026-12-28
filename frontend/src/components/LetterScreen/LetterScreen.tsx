@@ -17,7 +17,7 @@ interface LetterScreenProps {
 
 /**
  * Главный экран: единая сцена со конвертом — удержание сердца, открытие,
- * взрыв сердечек, письмо с печатью текста (idle/opening/opened).
+ * взрыв сердечек, письмо с текстом (idle/opening/opened).
  */
 export function LetterScreen({ state, greetingName, isTelegram, onOpen }: LetterScreenProps) {
   const showHint = state === 'idle';

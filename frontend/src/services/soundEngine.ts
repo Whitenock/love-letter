@@ -217,10 +217,6 @@ function handleCue(cue: SoundCue): void {
     case 'paper-unfold':
       noiseBurst(0.6, 'bandpass', 1100, 0.6, 0.2);
       break;
-    // Начало печати — очень тихий скрежет карандаша.
-    case 'text-scratch':
-      noiseBurst(0.2, 'highpass', 3500, 1.6, 0.08);
-      break;
   }
 }
 

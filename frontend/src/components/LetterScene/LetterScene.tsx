@@ -32,7 +32,7 @@ const LETTERS = letterContent.letters;
  * открытие: клапан физически откидывается, из конверта вырывается
  * взрыв сердечек (canvas-физика с накоплением в куче внизу и
  * сенсорным взаимодействием) и помятое письмо, которое раскладывается
- * в воздухе и печатает текст.
+ * в воздухе и показывает текст.
  */
 export function LetterScene({ state, onOpen }: LetterSceneProps) {
   const flightRef = useRef<HTMLDivElement | null>(null);
@@ -261,15 +261,14 @@ export function LetterScene({ state, onOpen }: LetterSceneProps) {
         {/* Контактная тень: живёт на «поверхности», меняется вместе с полётом. */}
         <div className="scene__shadow" aria-hidden="true" />
 
-        {/* Письма: вылет, раскладка сгибов, появление текста. Монтируются в
-            момент старта открытия; неактивные листы скрыты и сохраняют
-            прокрутку/прогресс печати при перелистывании. */}
+        {/* Письма: вылет, раскладка сгибов, текст. Монтируются в момент
+            старта открытия; неактивные листы скрыты и сохраняют прокрутку
+            при перелистывании. */}
         {openAt !== null &&
           LETTERS.map((letter, index) => (
             <LetterSheet
               key={letter.id}
               letter={letter}
-              openAt={openAt}
               active={index === activeLetterIndex}
             />
           ))}

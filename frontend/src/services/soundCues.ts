@@ -18,9 +18,7 @@ export type SoundCue =
   /** Вылет сердечек из конверта. */
   | 'hearts-burst'
   /** Разглаживание бумаги. */
-  | 'paper-unfold'
-  /** Начало печати текста. */
-  | 'text-scratch';
+  | 'paper-unfold';
 
 type SoundCueHandler = (cue: SoundCue) => void;
 

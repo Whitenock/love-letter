@@ -914,7 +914,7 @@
   mix-blend-mode: multiply;
 }
 
-/* --- Печать текста -------------------------------------------------------- */
+/* --- Текст письма --------------------------------------------------------- */
 
 .scene__letter-text {
   margin: 0;
@@ -925,28 +925,8 @@
   font-weight: 600;
   line-height: 1.45;
   color: #4a322b;
-  white-space: pre-wrap;
+  white-space: normal;
   overflow-wrap: break-word;
-}
-
-.scene__letter-caret {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 2px;
-  vertical-align: -0.12em;
-  background: currentColor;
-  animation: caret-blink 0.85s steps(1) infinite;
-}
-
-@keyframes caret-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
 }
 
 /* Обёртка текста и рисунков: рисунки абсолютно позиционированы внутри,
@@ -1017,16 +997,13 @@
 
 .scene__letter-text--closing {
   padding-top: 0;
+  /* Подпись и P.S. идут с новой строки (переносы из closingText). */
+  white-space: pre-wrap;
 }
 
-/* --- Второе письмо: текст абзацами и быстрое плавное появление ---------- */
+/* --- Абзацы и перелистывание писем --------------------------------------- */
 
-/* Абзацы без печати: тот же шрифт и отступы, что у pre-wrap-текста
-   (пустая строка между абзацами = одна строка line-height). */
-.scene__letter-text--paragraphs {
-  white-space: normal;
-}
-
+/* Пустая строка между абзацами — примерно одна строка line-height. */
 .scene__letter-paragraph {
   margin: 0;
 }
@@ -1040,8 +1017,8 @@
 }
 
 /* Все письма смонтированы стопкой: неактивные листы скрыты, но остаются в
-   DOM — так сохраняются прокрутка и прогресс печати при перелистывании.
-   Смена листа — быстрое плавное проявление (fade + лёгкий подъём). */
+   DOM — так сохраняется прокрутка при перелистывании. Смена листа —
+   быстрое плавное проявление (fade + лёгкий подъём). */
 .scene__letter-sheet {
   opacity: 1;
   transform: translateY(0) scale(1);
@@ -1207,10 +1184,6 @@
   .scene__letter-face {
     animation: none;
     opacity: 1;
-  }
-
-  .scene__letter-caret {
-    animation: none;
   }
 
   .scene__letter-sheet,
