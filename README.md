@@ -135,7 +135,7 @@ telegram-love-letter/
         │   └── letterFlow.ts     # редьюсер состояний
         ├── config/appConfig.ts   # тайминги и флаги (сцена, взрыв, печать)
         ├── content/
-        │   ├── letterContent.ts  # ТЕКСТ ПИСЬМА (отдельно от UI)
+        │   ├── letterContent.ts  # ТЕКСТ ПИСЕМ и настройки их появления (отдельно от UI)
         │   └── musicTracks.ts    # ПЛЕЙЛИСТ (файлы лежат в public/music/)
         ├── telegram/             # типизированная обёртка Telegram WebApp API
         ├── types/                # типы TypeScript
@@ -150,6 +150,9 @@ telegram-love-letter/
   бьётся; удержание накапливает заряд — свечение, тряска, тактильные
   тики. Успешное удержание (1,8 с) откидывает клапан, запускает взрыв
   сердечек и вылет письма с разглаживанием сгибов и печатью текста.
+  Стрелки по бокам листа перелистывают письма: первое печатается
+  посимвольно, второе появляется сразу и плавно; прокрутка и прогресс
+  печати сохраняются при перелистывании.
 - **Физика кучки сердец**: сердечки падают с гравитацией и лёгким
   сопротивлением воздуха и ложатся в кучу. Куча — карта высот с
   релаксацией (ступеньки больше 15 px перетекают к более низкой
@@ -316,12 +319,12 @@ curl http://localhost:3000/healthz # healthcheck backend
 
 | Что менять | Где |
 |---|---|
-| Текст письма, заголовок, подпись, имя получателя, абзацы | `frontend/src/content/letterContent.ts` |
+| Текст писем, заголовок, подписи, абзацы, способ появления (`typewriter` / `fade`) | `frontend/src/content/letterContent.ts` |
 | Плейлист: добавить/убрать треки | `frontend/src/content/musicTracks.ts` + файлы в `frontend/public/music/` |
 | Тайминги сцены (полёт, удержание, взрыв, печать) | `frontend/src/config/appConfig.ts` |
 | Хореография сцены (фазы открытия) | `frontend/src/components/LetterScene/LetterScene.tsx` |
 | Физика сердечек (гравитация, куча, касания) | `frontend/src/components/LetterScene/HeartField.tsx` |
-| Внешний вид письма и печати текста | `frontend/src/components/LetterScene/LetterSheet.tsx` + `LetterScene.css` |
+| Внешний вид письма, перелистывание и появление текста | `frontend/src/components/LetterScene/LetterSheet.tsx` + `LetterScene.css` |
 | Звуковые эффекты сцены | подписка `onSoundCue` в новом аудио-модуле; события уже идут из `LetterScene.tsx`, типы — `frontend/src/services/soundCues.ts` |
 | Плеер (внешний вид, управление) | `frontend/src/components/MusicPlayer/` + `services/musicPlayer.ts` |
 | Частицы, блики, прочие эффекты | `frontend/src/components/AnimationLayer/` |

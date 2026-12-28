@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { LetterFlowState } from '../../state/letterFlow';
 import { appConfig } from '../../config/appConfig';
+import { letterContent } from '../../content/letterContent';
 import { notifyHapticTap } from '../../telegram/telegramWebApp';
 import { playSoundCue } from '../../services/soundCues';
 import { stopHoldSound } from '../../services/soundEngine';
@@ -14,6 +15,9 @@ interface LetterSceneProps {
   state: Exclude<LetterFlowState, 'loading'>;
   onOpen: () => void;
 }
+
+/** Письма в порядке перелистывания (контент — в letterContent.ts). */
+const LETTERS = letterContent.letters;
 
 /**
  * Сцена-оркестратор.
@@ -45,6 +49,10 @@ export function LetterScene({ state, onOpen }: LetterSceneProps) {
 
   // Метка времени начала открытия (для CSS-оркестровки и канваса взрыва).
   const [openAt, setOpenAt] = useState<number | null>(null);
+
+  // Какое письмо сейчас на листе и появились ли стрелки перелистывания.
+  const [activeLetterIndex, setActiveLetterIndex] = useState(0);
+  const [navVisible, setNavVisible] = useState(false);
 
   const reducedMotion = useCallback((): boolean => {
     if (reducedMotionRef.current) {
@@ -207,6 +215,29 @@ export function LetterScene({ state, onOpen }: LetterSceneProps) {
     }
   }, [openAt]);
 
+  // Стрелки перелистывания появляются, когда лист долетел и лёг в центре.
+  useEffect(() => {
+    if (openAt === null) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setNavVisible(true),
+      appConfig.scene2.letterDelayMs + appConfig.scene2.letterFlightMs,
+    );
+    return () => window.clearTimeout(timer);
+  }, [openAt]);
+
+  const showLetter = useCallback(
+    (index: number): void => {
+      if (index < 0 || index >= LETTERS.length || index === activeLetterIndex) {
+        return;
+      }
+      notifyHapticTap();
+      setActiveLetterIndex(index);
+    },
+    [activeLetterIndex],
+  );
+
   // Очистка циклов при размонтировании.
   useEffect(() => {
     return () => {
@@ -230,10 +261,60 @@ export function LetterScene({ state, onOpen }: LetterSceneProps) {
         {/* Контактная тень: живёт на «поверхности», меняется вместе с полётом. */}
         <div className="scene__shadow" aria-hidden="true" />
 
-        {/* Письмо второй сцены: вылет, раскладка сгибов, печать текста.
-            Монтируется в момент старта открытия — CSS-анимации вылета
-            и раскладки сгибов отсчитываются от этого мгновения. */}
-        {openAt !== null && <LetterSheet openAt={openAt} />}
+        {/* Письма: вылет, раскладка сгибов, появление текста. Монтируются в
+            момент старта открытия; неактивные листы скрыты и сохраняют
+            прокрутку/прогресс печати при перелистывании. */}
+        {openAt !== null &&
+          LETTERS.map((letter, index) => (
+            <LetterSheet
+              key={letter.id}
+              letter={letter}
+              openAt={openAt}
+              active={index === activeLetterIndex}
+            />
+          ))}
+
+        {/* Стрелки перелистывания писем по бокам листа. */}
+        {navVisible && LETTERS.length > 1 ? (
+          <nav className="scene__letter-nav" aria-label="Перелистывание писем">
+            <button
+              type="button"
+              className="scene__letter-nav-button"
+              onClick={() => showLetter(activeLetterIndex - 1)}
+              disabled={activeLetterIndex <= 0}
+              aria-label="Предыдущее письмо"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  d="M14.5 5.5 8 12l6.5 6.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className="scene__letter-nav-button"
+              onClick={() => showLetter(activeLetterIndex + 1)}
+              disabled={activeLetterIndex >= LETTERS.length - 1}
+              aria-label="Следующее письмо"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  d="M9.5 5.5 16 12l-6.5 6.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </nav>
+        ) : null}
 
         <div className="scene__flight" ref={flightRef}>
           <div className="scene__shake" ref={shakeRef}>

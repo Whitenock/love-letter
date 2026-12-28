@@ -1019,6 +1019,138 @@
   padding-top: 0;
 }
 
+/* --- Второе письмо: текст абзацами и быстрое плавное появление ---------- */
+
+/* Абзацы без печати: тот же шрифт и отступы, что у pre-wrap-текста
+   (пустая строка между абзацами = одна строка line-height). */
+.scene__letter-text--paragraphs {
+  white-space: normal;
+}
+
+.scene__letter-paragraph {
+  margin: 0;
+}
+
+.scene__letter-paragraph + .scene__letter-paragraph {
+  margin-top: 1.45em;
+}
+
+.scene__letter-paragraph--centered {
+  text-align: center;
+}
+
+/* Все письма смонтированы стопкой: неактивные листы скрыты, но остаются в
+   DOM — так сохраняются прокрутка и прогресс печати при перелистывании.
+   Смена листа — быстрое плавное проявление (fade + лёгкий подъём). */
+.scene__letter-sheet {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+  transition:
+    opacity 300ms ease-out,
+    transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.scene__letter-fly:not(.scene__letter-fly--active) {
+  pointer-events: none;
+}
+
+.scene__letter-fly:not(.scene__letter-fly--active) .scene__letter-sheet {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  visibility: hidden;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    visibility 0s linear 160ms;
+}
+
+.scene__letter-fly:not(.scene__letter-fly--active) .scene__letter-face {
+  pointer-events: none;
+}
+
+/* --- Стрелки перелистывания писем --------------------------------------- */
+
+/* Контейнер повторяет вертикальные габариты листа (top/translate как у
+   .scene__letter-fly), а по ширине расходится к краям экрана. */
+.scene__letter-nav {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(calc(100vw - 8px), calc(clamp(240px, 78vw, 340px) + 140px));
+  height: calc(clamp(240px, 78vw, 340px) * 4 / 3);
+  transform: translate(-50%, -55%);
+  pointer-events: none;
+  animation: letter-nav-in 320ms ease-out both;
+}
+
+@keyframes letter-nav-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.scene__letter-nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: clamp(30px, 9.2vw, 40px);
+  height: clamp(30px, 9.2vw, 40px);
+  padding: 0;
+  border: 1px solid rgba(224, 82, 109, 0.28);
+  border-radius: 50%;
+  background: rgba(255, 253, 247, 0.86);
+  color: var(--color-accent-dark);
+  box-shadow: 0 6px 18px rgba(61, 44, 46, 0.16);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    opacity 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.scene__letter-nav-button svg {
+  display: block;
+  width: 54%;
+  height: 54%;
+}
+
+.scene__letter-nav-button:hover:not(:disabled) {
+  background: #fffdf7;
+  transform: scale(1.06);
+  box-shadow: 0 8px 22px rgba(61, 44, 46, 0.22);
+}
+
+.scene__letter-nav-button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.scene__letter-nav-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.scene__letter-nav-button:disabled {
+  opacity: 0.28;
+  cursor: default;
+  box-shadow: none;
+}
+
 /* --- Полоса прокрутки внутри карточки письма --------------------------- */
 
 .scene__letter-face::-webkit-scrollbar {
@@ -1078,6 +1210,15 @@
   }
 
   .scene__letter-caret {
+    animation: none;
+  }
+
+  .scene__letter-sheet,
+  .scene__letter-fly:not(.scene__letter-fly--active) .scene__letter-sheet {
+    transition: none;
+  }
+
+  .scene__letter-nav {
     animation: none;
   }
 }
